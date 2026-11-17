@@ -66,24 +66,6 @@ body{
 .screen{display:none; flex-direction:column; flex:1; padding:20px 18px 28px;}
 .screen.active{display:flex;}
 
-/* ---------- Ad slots ---------- */
-.ad-slot{
-  width:100%;
-  min-height:50px;
-  border:1px dashed var(--line);
-  color:var(--text-dim);
-  font-family:var(--mono);
-  font-size:11px;
-  letter-spacing:.02em;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:6px;
-  margin:14px 0 0;
-  text-align:center;
-}
-.ad-slot.top{margin:0 0 14px;}
-
 /* ---------- Home ---------- */
 .hero{
   position:relative;
@@ -244,36 +226,9 @@ body{
 
 .gameover-hearts{font-size:32px; letter-spacing:6px; color:var(--bad); margin:8px 0 18px; text-align:center;}
 
-/* ---------- Ad modal (interstitial / rewarded) ---------- */
-.modal-overlay{
-  position:absolute; inset:0; background:rgba(10,10,20,0.86);
-  display:none; align-items:center; justify-content:center; z-index:20; padding:24px;
-}
-.modal-overlay.active{display:flex;}
-.modal-card{
-  width:100%; max-width:340px; background:var(--ink-2); border:1px solid var(--line);
-  padding:24px 20px; text-align:center; position:relative;
-}
-.modal-close{
-  position:absolute; top:10px; right:10px;
-  width:30px; height:30px;
-  background:none; border:1px solid var(--line); color:var(--text-dim);
-  font-family:var(--mono); font-size:16px; line-height:1;
-  cursor:pointer; display:flex; align-items:center; justify-content:center;
-}
-.modal-close:active{transform:translateY(1px);}
-.modal-card .ad-frame{
-  border:1px dashed var(--line); padding:26px 10px; margin-bottom:16px; font-family:var(--mono);
-  font-size:12px; color:var(--text-dim);
-}
-.modal-card .ad-label{font-family:var(--mono); font-size:11px; color:var(--text-dim); margin-bottom:10px;}
-.modal-card h3{font-family:var(--disp); font-size:17px; margin:0 0 4px;}
-.modal-card .countdown{font-family:var(--mono); font-size:28px; color:var(--gold); margin:10px 0;}
-.modal-card .continue-btn{
-  width:100%; background:var(--signal); color:var(--ink); border:none; font-weight:700;
-  font-family:var(--body); padding:13px; margin-top:6px; cursor:pointer; opacity:0.4; pointer-events:none;
-}
-.modal-card .continue-btn.ready{opacity:1; pointer-events:auto;}
+/* ---------- Footer link + room for the native banner ---------- */
+.legal-link{display:block; text-align:center; margin-top:auto; padding-top:22px; font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+body.has-banner .screen{padding-bottom:84px;}
 
 /* ---------- Buttons shared ---------- */
 .btn-stack{display:flex; flex-direction:column; gap:10px; margin-top:auto;}
@@ -304,7 +259,7 @@ body{
       <div class="stat-box"><div class="label">best score</div><div class="val" id="home-best">0</div></div>
       <div class="stat-box"><div class="label">daily streak</div><div class="val" id="home-daily-streak">0</div></div>
     </div>
-    <div class="ad-slot" data-size="320x50"><!-- Adsterra Banner 320x50 --></div>
+    <a class="legal-link" href="privacy-policy.html">Privacy Policy</a>
   </section>
 
   <!-- MODE SELECT -->
@@ -314,7 +269,6 @@ body{
       <h2>Choose a mode</h2>
     </div>
     <div class="mode-grid" id="mode-grid"></div>
-    <div class="ad-slot" data-size="320x50"><!-- Adsterra Banner 320x50 --></div>
   </section>
 
   <!-- PLAYING -->
@@ -340,7 +294,6 @@ body{
       <div class="result-cell"><div class="label">best score (mode)</div><div class="val" id="res-best">0</div></div>
       <div class="result-cell"><div class="label">best streak</div><div class="val" id="res-streak">0</div></div>
     </div>
-    <div class="ad-slot" data-size="300x250"><!-- Adsterra Banner 300x250 --></div>
     <div class="btn-stack">
       <button class="btn primary" id="res-again">Play Again</button>
       <button class="btn" id="res-change">Change Mode</button>
@@ -387,34 +340,10 @@ body{
       <div class="result-cell"><div class="label">today's best score</div><div class="val" id="dr-best">0</div></div>
       <div class="result-cell"><div class="label">day streak</div><div class="val" id="dr-streak">0</div></div>
     </div>
-    <div class="ad-slot" data-size="320x50"><!-- Adsterra Banner 320x50 --></div>
     <div class="btn-stack">
       <button class="btn primary" id="dr-home">Home</button>
     </div>
   </section>
-
-  <!-- INTERSTITIAL AD MODAL -->
-  <div class="modal-overlay" id="modal-interstitial">
-    <div class="modal-card">
-      <button class="modal-close" id="inter-close" aria-label="Close">✕</button>
-      <div class="ad-label"><!-- AD_SLOT: interstitial, between rounds --> advertisement</div>
-      <div class="ad-frame">interstitial ad placeholder</div>
-      <div class="countdown" id="inter-countdown">3</div>
-      <button class="btn primary continue-btn" id="inter-continue">Continue</button>
-    </div>
-  </div>
-
-  <!-- REWARDED AD MODAL -->
-  <div class="modal-overlay" id="modal-rewarded">
-    <div class="modal-card">
-      <button class="modal-close" id="reward-close" aria-label="Close">✕</button>
-      <div class="ad-label"><!-- AD_SLOT: rewarded, extra life --> advertisement</div>
-      <div class="ad-frame">rewarded ad placeholder</div>
-      <h3>Watch to earn +1 life</h3>
-      <div class="countdown" id="reward-countdown">5</div>
-      <button class="btn gold continue-btn" id="reward-continue">Claim Extra Life</button>
-    </div>
-  </div>
 
 </div>
 
@@ -423,144 +352,61 @@ body{
 "use strict";
 
 /* =========================================================
-   AD SYSTEM — live Adsterra integration.
-
-   4 ad units from the Adsterra dashboard (site: aydigitalcreator-sudo.github.io):
-     31165157  Banner 320x50
-     31165156  Banner 300x250
-     31165155  Social Bar   -> used for the interstitial moment
-     31165154  Popunder     -> used for the rewarded "extra life" moment
-
-   Notes on the two non-banner formats, since they don't work like a
-   mobile rewarded-video SDK:
-   - Social Bar has no per-impression callback. It loads once and Adsterra
-     controls when/how often it surfaces on its own. We still load it right
-     as the interstitial moment happens so it's tied to "between rounds",
-     but the on-screen countdown below is our own pacing UI, not a signal
-     from the ad itself.
-   - Popunder fires from a genuine user click/tap, which is why it's loaded
-     fresh at the moment the player taps "Watch Ad to Continue" rather than
-     on page load. There's likewise no completion callback — the reward is
-     granted after our own short countdown, not a verified "ad watched" event.
+   AD LAYER — AdMob-ready (Google Play app).
+   No ads run in the plain web version. Inside a Capacitor Android
+   app with the @capacitor-community/admob plugin, these three
+   functions show real AdMob banner / interstitial / rewarded ads.
+   The IDs below are Google's public TEST ids — replace them with
+   your own AdMob ids before publishing.
    ========================================================= */
-const ADSTERRA = {
-  popunderSrc: 'https://pl31265653.profitableratecpmnetwork.com/ef/ca/10/efca10acbbf90e2db8d31324c621f852.js',
-  socialBarSrc: 'https://pl31265654.profitableratecpmnetwork.com/7f/1d/f5/7f1df56ac042241c0ed9baaa6032cac5.js',
-  banner_300x250: { key:'2fbeaaeeced187e3904fdd2f59b76bad', width:300, height:250, invokeSrc:'https://www.highrevenueformat.com/2fbeaaeeced187e3904fdd2f59b76bad/invoke.js' },
-  banner_320x50:  { key:'396737434de2312c89cebb7cc1e8013e', width:320, height:50,  invokeSrc:'https://www.highrevenueformat.com/396737434de2312c89cebb7cc1e8013e/invoke.js' }
+const ADMOB = {
+  banner:       'ca-app-pub-3940256099942544/6300978111',
+  interstitial: 'ca-app-pub-3940256099942544/1033173712',
+  rewarded:     'ca-app-pub-3940256099942544/5224354917'
 };
-
-// Banners load inside an isolated iframe (via document.write in the
-// iframe's own document) so the ad network's document.write() call can't
-// wipe out the rest of this single-page app the way it would if run
-// directly in the main document after load.
-function injectBannerIntoSlot(slotEl){
-  if(slotEl.dataset.loaded === '1') return;
-  const size = slotEl.dataset.size === '300x250' ? ADSTERRA.banner_300x250 : ADSTERRA.banner_320x50;
-  slotEl.dataset.loaded = '1';
-  slotEl.innerHTML = '';
-  slotEl.style.border = 'none';
-  slotEl.style.minHeight = size.height + 'px';
-  const iframe = document.createElement('iframe');
-  iframe.style.border = '0';
-  iframe.style.width = size.width + 'px';
-  iframe.style.height = size.height + 'px';
-  iframe.scrolling = 'no';
-  slotEl.appendChild(iframe);
-  const doc = iframe.contentWindow.document;
-  doc.open();
-  doc.write(
-    '<!DOCTYPE html><html><head><style>body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>' +
-    '<script>atOptions = {"key":"' + size.key + '","format":"iframe","height":' + size.height + ',"width":' + size.width + ',"params":{}};<\/script>' +
-    '<script src="' + size.invokeSrc + '"><\/script>' +
-    '</body></html>'
-  );
-  doc.close();
+function admob(){
+  const C = window.Capacitor;
+  return (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.AdMob) || null;
 }
-function showBannerAds(){
-  const activeScreen = document.querySelector('.screen.active');
-  if(!activeScreen) return;
-  activeScreen.querySelectorAll('.ad-slot[data-size]').forEach(injectBannerIntoSlot);
+let admobReady = false;
+async function initAds(){
+  const p = admob();
+  if(!p || admobReady) return;
+  try{ await p.initialize({}); admobReady = true; }catch(e){}
 }
-
-let socialBarLoaded = false;
-function loadSocialBar(){
-  if(socialBarLoaded) return;
-  socialBarLoaded = true;
-  const s = document.createElement('script');
-  s.src = ADSTERRA.socialBarSrc;
-  s.async = true;
-  document.head.appendChild(s);
+async function showBannerAds(){
+  const p = admob();
+  if(!p) return;
+  await initAds();
+  try{
+    await p.showBanner({adId:ADMOB.banner, adSize:'ADAPTIVE_BANNER', position:'BOTTOM_CENTER', margin:0});
+    document.body.classList.add('has-banner');
+  }catch(e){}
 }
-function showInterstitialAd(onDone){
-  loadSocialBar();
-  const modal = document.getElementById('modal-interstitial');
-  const cd = document.getElementById('inter-countdown');
-  const btn = document.getElementById('inter-continue');
-  let t = 3;
-  cd.textContent = t;
-  btn.classList.remove('ready');
-  modal.classList.add('active');
-  const timer = setInterval(()=>{
-    t--;
-    if(t <= 0){
-      clearInterval(timer);
-      cd.textContent = 'Ad complete';
-      btn.classList.add('ready');
-    } else {
-      cd.textContent = t;
-    }
-  },1000);
-  btn.onclick = ()=>{
-    if(!btn.classList.contains('ready')) return;
-    modal.classList.remove('active');
-    onDone();
-  };
-  document.getElementById('inter-close').onclick = ()=>{
-    clearInterval(timer);
-    modal.classList.remove('active');
-    onDone();
-  };
+// Between rounds. Never blocks the game if the ad fails.
+async function showInterstitialAd(onDone){
+  const p = admob();
+  if(!p){ onDone(); return; }
+  try{
+    await initAds();
+    await p.prepareInterstitial({adId:ADMOB.interstitial});
+    await p.showInterstitial();
+  }catch(e){}
+  onDone();
 }
-
-function firePopunder(){
-  const old = document.getElementById('adsterra-popunder');
-  if(old) old.remove();
-  const s = document.createElement('script');
-  s.id = 'adsterra-popunder';
-  s.src = ADSTERRA.popunderSrc;
-  s.async = true;
-  document.head.appendChild(s);
-}
-function showRewardedAd(onReward, onSkip){
-  firePopunder();
-  const modal = document.getElementById('modal-rewarded');
-  const cd = document.getElementById('reward-countdown');
-  const btn = document.getElementById('reward-continue');
-  let t = 5;
-  cd.textContent = t;
-  btn.classList.remove('ready');
-  modal.classList.add('active');
-  const timer = setInterval(()=>{
-    t--;
-    if(t <= 0){
-      clearInterval(timer);
-      cd.textContent = 'Reward ready';
-      btn.classList.add('ready');
-    } else {
-      cd.textContent = t;
-    }
-  },1000);
-  btn.onclick = ()=>{
-    if(!btn.classList.contains('ready')) return;
-    modal.classList.remove('active');
-    onReward();
-  };
-  document.getElementById('reward-close').onclick = ()=>{
-    clearInterval(timer);
-    modal.classList.remove('active');
-    if(onSkip) onSkip();
-  };
+// Rewarded: the life is granted only when AdMob reports the reward.
+async function showRewardedAd(onReward, onSkip){
+  const p = admob();
+  if(!p){ onReward(); return; }   // web/dev version: no ad, grant directly
+  try{
+    await initAds();
+    let rewarded = false;
+    const h = await p.addListener('onRewardedVideoAdReward', ()=>{ rewarded = true; });
+    await p.prepareRewardVideoAd({adId:ADMOB.rewarded});
+    await p.showRewardVideoAd();
+    if(h && h.remove) h.remove();
+    if(rewarded) onReward(); else if(onSkip) onSkip();
+  }catch(e){ if(onSkip) onSkip(); }
 }
 
 /* =========================================================
