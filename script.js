@@ -2,38 +2,55 @@
 "use strict";
 
 /* =========================================================
-   AD LAYER — Real AdMob IDs
+   AD LAYER — AdMob-ready (Google Play app).
+   No ads run in the plain web version. Inside a Capacitor Android
+   app with the @capacitor-community/admob plugin, these three
+   functions show real AdMob banner / interstitial / rewarded ads.
+   The IDs below are Google's public TEST ids — replace them with
+   your own AdMob ids before publishing.
    ========================================================= */
-const ADMOB = {
+// TRUE = Google test ads (safe while testing). Set to FALSE before you publish on Play Store.
+const USE_TEST_ADS = true;
+const ADMOB = USE_TEST_ADS ? {
+  appId:        'ca-app-pub-3940256099942544~3347511713',
+  banner:       'ca-app-pub-3940256099942544/6300978111',
+  interstitial: 'ca-app-pub-3940256099942544/1033173712',
+  appOpen:      'ca-app-pub-3940256099942544/9257395921',
+  rewarded:     'ca-app-pub-3940256099942544/5224354917'
+} : {
   appId:        'ca-app-pub-6340603473391148~1277487179',
   banner:       'ca-app-pub-6340603473391148/1639228069',
   interstitial: 'ca-app-pub-6340603473391148/2923730438',
   appOpen:      'ca-app-pub-6340603473391148/9214465753',
   rewarded:     'ca-app-pub-6340603473391148/7514371278'
 };
-
+const REWARD_HEARTS = 3;      // Quiz Battle: hearts after watching a reward ad
+const LL_REWARD_HEARTS = 3;   // Letter Loop: lives after watching a reward ad
+let admobPlugin = null;
 function admob(){
   const C = window.Capacitor;
-  return (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.AdMob) || null;
+  if(!(C && C.isNativePlatform && C.isNativePlatform())) return null;
+  if(!admobPlugin) admobPlugin = (C.Plugins && C.Plugins.AdMob) || (C.registerPlugin ? C.registerPlugin('AdMob') : null);
+  return admobPlugin;
 }
-
 let admobReady = false;
 async function initAds(){
   const p = admob();
   if(!p || admobReady) return;
   try{ await p.initialize({}); admobReady = true; }catch(e){}
 }
-
+let bannerShown = false;
 async function showBannerAds(){
   const p = admob();
-  if(!p) return;
+  if(!p || bannerShown) return;
+  bannerShown = true;
   await initAds();
   try{
     await p.showBanner({adId:ADMOB.banner, adSize:'ADAPTIVE_BANNER', position:'BOTTOM_CENTER', margin:0});
     document.body.classList.add('has-banner');
-  }catch(e){}
+  }catch(e){ bannerShown = false; }
 }
-
+// Between rounds. Never blocks the game if the ad fails.
 async function showInterstitialAd(onDone){
   const p = admob();
   if(!p){ onDone(); return; }
@@ -44,24 +61,17 @@ async function showInterstitialAd(onDone){
   }catch(e){}
   onDone();
 }
-
-async function showRewardedAd(onReward, onSkip){
-  const p = admob();
-  if(!p){ onReward(); return; } 
-  
-  try{
-    await initAds();
-    let rewarded = false;
-    const h = await p.addListener('onRewardedVideoAdReward', ()=>{ rewarded = true; });
-    await p.prepareRewardVideoAd({adId:ADMOB.rewarded});
-    await p.showRewardVideoAd();
-    
-    if(h && h.remove) h.remove();
-    if(rewarded) onReward(); 
-    else if(onSkip) onSkip();
-  }catch(e){ if(onSkip) onSkip(); }
+function adsAvailable(){ return !!admob(); }
+function toast(msg){
+  let t = document.getElementById('qb-toast');
+  if(!t){
+    t = document.createElement('div'); t.id = 'qb-toast';
+    t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1B1E3D;color:#F5F3ED;padding:12px 16px;border:1px solid rgba(245,243,237,.3);border-radius:10px;font-size:14px;z-index:99;max-width:80%;text-align:center;display:none';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(()=>{ t.style.display = 'none'; }, 2600);
 }
-
 async function showAppOpenAd(){
   const p = admob();
   if(!p) return;
@@ -71,7 +81,25 @@ async function showAppOpenAd(){
     await p.showAppOpen();
   }catch(e){}
 }
+// Rewarded: hearts are given ONLY after AdMob reports a watched ad (never free).
+async function showRewardedAd(onReward, onSkip){
+  const p = admob();
+  if(!p){ toast('No ad available right now. Try again later.'); if(onSkip) onSkip(); return; }
+  try{
+    await initAds();
+    let rewarded = false;
+    const h = await p.addListener('onRewardedVideoAdReward', ()=>{ rewarded = true; });
+    await p.prepareRewardVideoAd({adId:ADMOB.rewarded});
+    await p.showRewardVideoAd();
+    if(h && h.remove) h.remove();
+    if(rewarded) onReward();
+    else { toast('Watch the full ad to get your hearts.'); if(onSkip) onSkip(); }
+  }catch(e){ toast('Ad could not load. Try again.'); if(onSkip) onSkip(); }
+}
 
+/* =========================================================
+   QUESTION BANK — 10 modes x 15 questions
+   ========================================================= */
 const MODES = [
   {id:'general', name:'General Knowledge', emoji:'🧠', color:'#FF5A36'},
   {id:'science', name:'Science', emoji:'🔬', color:'#35C97B'},
@@ -258,6 +286,9 @@ pop:[
 ]
 };
 
+/* =========================================================
+   STATE + STORAGE
+   ========================================================= */
 const LS = {
   bestOverall: 'qb_best_overall',
   bestMode: id => 'qb_best_' + id,
@@ -273,7 +304,7 @@ function setNum(key, val){ localStorage.setItem(key, String(val)); }
 function getStr(key){ return localStorage.getItem(key); }
 function setStr(key,val){ localStorage.setItem(key,val); }
 
- const state = {
+const state = {
   screen:'home',
   modeId:null,
   isDaily:false,
@@ -290,6 +321,9 @@ function setStr(key,val){ localStorage.setItem(key,val); }
   answered:false
 };
 
+/* =========================================================
+   NAV
+   ========================================================= */
 function goTo(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('screen-'+id).classList.add('active');
@@ -311,11 +345,17 @@ document.querySelectorAll('[data-nav]').forEach(btn=>{
   });
 });
 
+/* =========================================================
+   HOME
+   ========================================================= */
 function renderHome(){
   document.getElementById('home-best').textContent = getNum(LS.bestOverall,0);
   document.getElementById('home-daily-streak').textContent = getNum(LS.dailyStreak,0);
 }
 
+/* =========================================================
+   MODE SELECT
+   ========================================================= */
 function renderModeSelect(){
   const grid = document.getElementById('mode-grid');
   grid.innerHTML = '';
@@ -329,6 +369,9 @@ function renderModeSelect(){
   });
 }
 
+/* =========================================================
+   SHUFFLE HELPERS
+   ========================================================= */
 function shuffle(arr){
   const a = arr.slice();
   for(let i=a.length-1;i>0;i--){
@@ -348,6 +391,7 @@ function buildQueue(modeId){
   });
 }
 function seededDailyQueue(){
+  // deterministic pick: same set for everyone on the same calendar day
   const today = new Date();
   const dateKey = today.getFullYear()+'-'+(today.getMonth()+1)+'-'+today.getDate();
   let seed = 0;
@@ -355,6 +399,7 @@ function seededDailyQueue(){
   const allModeIds = MODES.map(m=>m.id);
   const pool = [];
   allModeIds.forEach(id=> QUESTIONS[id].forEach(q=> pool.push(q)) );
+  // simple seeded shuffle
   function seededRand(){ seed = (seed*9301+49297)%233280; return seed/233280; }
   const shuffled = pool.slice();
   for(let i=shuffled.length-1;i>0;i--){
@@ -370,6 +415,9 @@ function seededDailyQueue(){
   });
 }
 
+/* =========================================================
+   ROUND FLOW
+   ========================================================= */
 function startRound(modeId, isDaily){
   state.modeId = modeId;
   state.isDaily = !!isDaily;
@@ -419,7 +467,7 @@ function startTimer(){
     if(state.timeLeft<=5) el.classList.add('warn');
     if(state.timeLeft<=0){
       clearInterval(state.timer);
-      if(!state.answered) handleAnswer(-1); 
+      if(!state.answered) handleAnswer(-1); // timeout = wrong
     }
   },1000);
 }
@@ -462,6 +510,9 @@ function handleAnswer(idx){
   }, 1300);
 }
 
+/* =========================================================
+   RESULTS
+   ========================================================= */
 function finishRound(){
   document.getElementById('progress-fill').style.width = '100%';
   const bestOverall = Math.max(getNum(LS.bestOverall,0), state.score);
@@ -485,6 +536,7 @@ function finishRound(){
   document.getElementById('res-best').textContent = bestMode;
   document.getElementById('res-streak').textContent = streakBest;
 
+  // Interstitial ad between games, then show results
   showInterstitialAd(()=>{
     goTo('results');
   });
@@ -494,29 +546,30 @@ document.getElementById('res-again').addEventListener('click', ()=> startRound(s
 document.getElementById('res-change').addEventListener('click', ()=> goTo('modeselect'));
 document.getElementById('res-home').addEventListener('click', ()=> goTo('home'));
 
+/* =========================================================
+   GAME OVER + REWARDED CONTINUE
+   ========================================================= */
 function showGameOver(){
   document.getElementById('go-score').textContent = state.score;
   document.getElementById('go-funny').textContent = pick(QB_OVER);
   document.getElementById('go-streak').textContent = state.bestStreakThisRound;
   goTo('gameover');
-
-  setTimeout(() => {
-    triggerResurrectAd();
-  }, 500); 
+  if(adsAvailable()) setTimeout(()=>{ if(state.screen === 'gameover') triggerResurrectAd(); }, 800);
 }
-
-function triggerResurrectAd() {
+function triggerResurrectAd(){
   showRewardedAd(()=>{
-    state.lives = 1;
+    state.lives = REWARD_HEARTS;
     goTo('play');
     renderQuestion();
   });
 }
-
-document.getElementById('go-watchad').addEventListener('click', triggerResurrectAd);
 document.getElementById('go-tryagain').addEventListener('click', ()=> startRound(state.modeId, state.isDaily));
 document.getElementById('go-home').addEventListener('click', ()=> goTo('home'));
+document.getElementById('go-watchad').addEventListener('click', triggerResurrectAd);
 
+/* =========================================================
+   DAILY CHALLENGE
+   ========================================================= */
 function todayKey(){
   const d = new Date();
   return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
@@ -542,6 +595,7 @@ function finishDaily(){
   setStr(LS.dailyDate, key);
   setNum(LS.dailyBestScore, bestToday);
 
+  // streak: only increments the first time a NEW day is completed
   const lastPlayed = getStr(LS.dailyLastPlayed);
   if(lastPlayed !== key){
     const yesterday = new Date();
@@ -562,6 +616,7 @@ function finishDaily(){
 }
 document.getElementById('dr-home').addEventListener('click', ()=> goTo('home'));
 
+/* ===== jokes ===== */
 function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
 const QB_CHEERS = ['Big brain energy! 🧠','Correct! Your teacher is crying proud tears 😭','Genius alert! 🚨','You are dangerous with that brain 😎','Ding ding ding! 🔔 Easy work!','Did you Google that? Kidding, nice! 😂'];
 const QB_ROASTS = ['Wrong! But confidently wrong, I respect it 😂','Oops! That brain needs a software update 🔧','Nope! Did your finger slip or your brain? 🤔','Ouch! Your streak just fell down the stairs 🪜','Wrong! Please blame the network 📶😂','Not even close. Nice try though! 🙈'];
@@ -572,6 +627,7 @@ const LL_OOPS = ['Nope! Even autocorrect is laughing 😂','Close... in a differ
 const LL_HINTS = ["Cheating a little? We won't tell 🤫",'Hint used! Your secret is safe 🤐'];
 const LL_SKIPS = ['Running away from a word? Brave. 🏃','Skipped! The word will remember this 😤'];
 
+/* ===== extra jokes ===== */
 QB_CHEERS.push('Correct! Please stay humble 🙏','Who told you the answer? 👀','Correct! Teacher\'s pet detected 🍎','Genius! Or a lucky guess. We won\'t tell 🤫','Boom! Brain: 1, Question: 0 🥊','Even your phone is surprised 📱😲','You, sir/madam, are a menace to quizzes 😤');
 QB_ROASTS.push('Wrong! Your brain just buffered 🌀','Nope. Even Google is embarrassed for you 😂','Wrong! You looked so confident though 😎➡️🤡','That answer was brave. And wrong. 🫡','Wrong! A life just flew away 💔🕊️','Did you even read the question? 👀','Wrong! Your teacher just sneezed 🤧');
 QB_TIMEOUT.push('Too slow! A snail finished already 🐌','Tick tock... you ghosted the question 👻','The timer sends its regards 👋');
@@ -579,11 +635,13 @@ QB_OVER.push('Your lives have left the chat 💀','Your brain has gone on strike
 LL_CHEERS.push('Yes! Your brain has Wi-Fi 📶','Scrabble players fear you 😤','Correct! Autocorrect is jealous 😏');
 LL_OOPS.push('Not quite. Did you pass English? 😅','The letters are confused too 🔀','Almost... not really though 🙃');
 LL_HINTS.push('Hint used. We saw nothing 👀','Peeking? Your secret dies with us 🪦');
-LL_SKIPS.push('Coward. 😏','Too hard? We won\'t judge. (We will.) 😂')
-   ;
+LL_SKIPS.push('Coward. 😏','Too hard? We won\'t judge. (We will.) 😂');
 
- const LL_BONUS_EVERY = 3;   
-const LL_BONUS_POINTS = 5;  
+/* =========================================================
+   LETTER LOOP — endless word scramble
+   ========================================================= */
+const LL_BONUS_EVERY = 3;   // correct words in a row needed for a bonus
+const LL_BONUS_POINTS = 5;  // bonus points
 const LL_WORDS = {
   Animals:['LION','ZEBRA','TIGER','HORSE','SHEEP','EAGLE','MONKEY','RABBIT'],
   Food:['RICE','BEANS','BREAD','MANGO','PIZZA','HONEY','LEMON','CAKE'],
@@ -651,9 +709,9 @@ function llPick(i){
     setTimeout(()=>{ ll.picked = []; ll.busy = false; llRender(); }, 700);
   }
 }
-const LL_LIVES = 10;        
-const LL_LIFE_GAIN = 1;     
-const LL_TIME = {scramble:30, missing:10, hangman:45};  
+const LL_LIVES = 10;        // starting lives for each game mode
+const LL_LIFE_GAIN = 1;     // lives gained for each correct answer
+const LL_TIME = {scramble:30, missing:10, hangman:45};  // seconds per word
 const LL_RULE = 'You have 10 lives. Wrong answer or time up = lose 1 life. Correct answer = +1 life.';
 const LL_HELP = {
   scramble: 'The letters are mixed up. Tap them in the right order to spell the word. Tap a letter in your answer to take it back.',
@@ -684,16 +742,16 @@ function llGameOver(){
   document.getElementById('ll-time').textContent = '';
   document.getElementById('ll-over-q').textContent = pick(QB_OVER);
   llShow();
-
-  // 🔥 INSTANT REWARDED AD WHEN LETTER LOOP LIVES FINISH
-  setTimeout(() => {
-    showRewardedAd(()=>{
-      // Reward: Give them 1 life back and continue
-      ll.lives[ll.mode] = 1; 
-      ll.busy = false; 
-      llNext();
-    });
-  }, 800); // Wait 0.8 seconds so they see the Game Over screen, then the ad pops up
+  if(adsAvailable()) setTimeout(()=>{
+    if(ll.lives[ll.mode] <= 0 && document.getElementById('screen-loop').classList.contains('active')) llReviveAd();
+  }, 800);
+}
+function llReviveAd(){
+  showRewardedAd(()=>{
+    ll.lives[ll.mode] = LL_REWARD_HEARTS;
+    ll.busy = false;
+    llNext();
+  });
 }
 function llLoseLife(){
   ll.lives[ll.mode]--; llHud();
@@ -738,13 +796,14 @@ function llNext(){
   llStartTimer();
 }
 document.getElementById('ll-over-again').addEventListener('click', ()=>{ ll.lives[ll.mode] = LL_LIVES; ll.score = 0; ll.streak = 0; ll.busy = false; llNext(); });
-document.getElementById('ll-over-ad').addEventListener('click', ()=>{ showRewardedAd(()=>{ ll.lives[ll.mode] = 1; ll.busy = false; llNext(); }); });
+document.getElementById('ll-over-ad').addEventListener('click', llReviveAd);
 function llWordRow(id, show){
   const row = document.getElementById(id); row.innerHTML = '';
   for(let i=0;i<ll.word.length;i++){
     const b = document.createElement('button'); b.className = 'll-slot'; b.textContent = show(i); row.appendChild(b);
   }
 }
+/* --- Missing Letter --- */
 function llMissingNew(){
   const n = llDraw(); ll.word = n.w; ll.cat = n.c; ll.busy = false; ll.tries = 0;
   ll.miss = Math.floor(Math.random() * n.w.length);
@@ -768,6 +827,7 @@ function llMissingPick(c, b){
     ll.tries++; ll.streak = 0; b.disabled = true; b.classList.add('bad'); llMsg(pick(LL_OOPS)); llLoseLife();
   }
 }
+/* --- Hangman --- */
 function llHangDraw(reveal){
   document.getElementById('ll-hlives').textContent = 'Mistakes left: ' + (6 - ll.wrongs) + ' of 6';
   llWordRow('ll-hword', i => (reveal || ll.guessed.includes(ll.word[i])) ? ll.word[i] : '_');
@@ -824,6 +884,9 @@ document.getElementById('ll-hint').addEventListener('click', ()=>{
   llMsg(pick(LL_HINTS));
 });
 
+/* =========================================================
+   INIT
+   ========================================================= */
 renderHome();
 showBannerAds();
 
