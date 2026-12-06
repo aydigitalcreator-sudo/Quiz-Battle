@@ -240,6 +240,23 @@ body.has-banner .screen{padding-bottom:84px;}
 .btn.gold{background:var(--gold); border-color:var(--gold); color:var(--ink);}
 .btn:active{transform:translateY(1px);}
 
+
+/* ---------- Letter Loop ---------- */
+.ll-answer,.ll-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0;}
+.ll-slot,.ll-tile{width:40px;height:46px;font-family:var(--disp);font-size:20px;cursor:pointer;border:1px solid var(--line);}
+.ll-slot{background:var(--ink-2);color:var(--paper);border-bottom:3px solid var(--signal);}
+.ll-tile{background:var(--paper);color:var(--ink);border-color:transparent;}
+.ll-tile:disabled{opacity:.25;cursor:default;}
+
+.funny-line{color:var(--gold);font-size:15px;font-weight:600;margin:-8px 0 16px;line-height:1.4;}
+
+.ll-tabs{display:flex;gap:6px;margin-bottom:12px;}
+.ll-tab{flex:1;padding:10px 4px;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text-dim);background:var(--ink-2);border:1px solid var(--line);cursor:pointer;}
+.ll-tab.on{background:var(--signal);color:var(--ink);border-color:var(--signal);}
+.ll-key{width:32px;height:40px;font-size:15px;}
+.ll-tile.bad{background:var(--bad);color:#fff;opacity:.55;}
+.ll-tile.good{background:var(--good);color:var(--ink);opacity:1;}
+.ll-help{font-size:13px;line-height:1.4;color:var(--text-dim);text-align:center;margin:0 0 12px;}
 </style>
 </head>
 <body>
@@ -249,12 +266,13 @@ body.has-banner .screen{padding-bottom:84px;}
   <section class="screen active" id="screen-home">
     <div class="hero">
       <h1>QUIZ<br><span>BATTLE</span></h1>
-      <p>15 questions. Limited lives. See how far your streak takes you.</p>
+      <p>Test your brain. Lose your lives. Blame your phone. 😂</p>
     </div>
     <div class="menu">
       <button class="menu-btn primary" data-nav="modeselect" data-quick="1">Play Quiz <span class="arrow">→</span></button>
       <button class="menu-btn" data-nav="modeselect">Game Modes <span class="arrow">→</span></button>
       <button class="menu-btn" data-nav="daily">Daily Challenge <span class="arrow">→</span></button>
+      <button class="menu-btn" data-nav="loop">Letter Loop <span class="arrow">→</span></button>
     </div>
     <div class="stat-row">
       <div class="stat-box"><div class="label">best score</div><div class="val" id="home-best">0</div></div>
@@ -267,7 +285,7 @@ body.has-banner .screen{padding-bottom:84px;}
   <section class="screen" id="screen-modeselect">
     <div class="top-bar">
       <button class="back-btn" data-nav="home">← back</button>
-      <h2>Choose a mode</h2>
+      <h2>Pick your poison 😈</h2>
     </div>
     <div class="mode-grid" id="mode-grid"></div>
   </section>
@@ -288,6 +306,7 @@ body.has-banner .screen{padding-bottom:84px;}
   <!-- RESULTS -->
   <section class="screen" id="screen-results">
     <div class="result-title">RESULTS</div>
+    <div class="funny-line" id="res-funny"></div>
     <div class="score-block"><span class="num" id="res-score">0</span><span class="of">/ 15</span></div>
     <div class="result-grid">
       <div class="result-cell good"><div class="label">correct</div><div class="val" id="res-correct">0</div></div>
@@ -305,13 +324,14 @@ body.has-banner .screen{padding-bottom:84px;}
   <!-- GAME OVER -->
   <section class="screen" id="screen-gameover">
     <div class="result-title">GAME OVER</div>
+    <div class="funny-line" id="go-funny"></div>
     <div class="gameover-hearts">♡♡♡</div>
     <div class="result-grid">
       <div class="result-cell good"><div class="label">score so far</div><div class="val" id="go-score">0</div></div>
       <div class="result-cell"><div class="label">streak</div><div class="val" id="go-streak">0</div></div>
     </div>
     <div class="btn-stack">
-      <button class="btn gold" id="go-watchad">❤️ Watch Ad to Continue</button>
+      <button class="btn gold" id="go-watchad">❤️ Watch Ad: Resurrect Me 🧟</button>
       <button class="btn primary" id="go-tryagain">Try Again</button>
       <button class="btn" id="go-home">Home</button>
     </div>
@@ -323,7 +343,7 @@ body.has-banner .screen{padding-bottom:84px;}
       <button class="back-btn" data-nav="home">← back</button>
       <h2>Daily Challenge</h2>
     </div>
-    <p style="color:var(--text-dim); font-size:14px; margin-top:0;">One fresh 15-question set per day, same for everyone who plays today. Come back tomorrow for a new one.</p>
+    <p style="color:var(--text-dim); font-size:14px; margin-top:0;">Fifteen fresh questions every single day. Yes, even Sundays. Nobody is safe. 😈</p>
     <div class="stat-row">
       <div class="stat-box"><div class="label">today's best</div><div class="val" id="daily-today-best">—</div></div>
       <div class="stat-box"><div class="label">day streak</div><div class="val" id="daily-streak-box">0</div></div>
@@ -343,6 +363,37 @@ body.has-banner .screen{padding-bottom:84px;}
     </div>
     <div class="btn-stack">
       <button class="btn primary" id="dr-home">Home</button>
+    </div>
+  </section>
+
+  <!-- LETTER LOOP -->
+  <section class="screen" id="screen-loop">
+    <div class="top-bar">
+      <button class="back-btn" data-nav="home">← back</button>
+      <h2>Letter Loop</h2>
+    </div>
+    <div class="ll-tabs"><button class="ll-tab on" data-m="scramble">Scramble</button><button class="ll-tab" data-m="missing">Missing Letter</button><button class="ll-tab" data-m="hangman">Hangman</button></div>
+    <div class="ll-help" id="ll-help"></div>
+    <div class="quip" id="ll-time" style="margin:0 0 8px"></div>
+    <div class="hud"><span id="ll-cat">Category</span><span id="ll-score">Score 0</span></div>
+    <div class="ll-answer" id="ll-answer"></div>
+    <div class="ll-pool" id="ll-pool"></div>
+    <div id="ll-missing" style="display:none"><div class="ll-answer" id="ll-mword"></div><div class="ll-pool" id="ll-mopts"></div></div>
+    <div id="ll-hang" style="display:none"><div class="quip" id="ll-hlives" style="margin:0 0 6px"></div><div class="quip" id="ll-hinfo" style="margin:0 0 8px;font-size:13px;color:var(--text-dim)"></div><div class="ll-answer" id="ll-hword"></div><div class="ll-pool" id="ll-keys"></div></div>
+    <div id="ll-over" style="display:none">
+      <div class="result-title">GAME OVER</div>
+      <div class="quip" id="ll-over-q"></div>
+      <div class="btn-stack" style="margin-top:14px">
+        <button class="btn gold" id="ll-over-ad">❤️ Watch Ad to Continue</button>
+        <button class="btn primary" id="ll-over-again">Try Again (10 lives)</button>
+      </div>
+    </div>
+    <div class="streak-flag" id="ll-msg"></div>
+    <div class="btn-stack" id="ll-scr-btns">
+      <button class="btn gold" id="ll-reveal">&#9654; Watch Ad &amp; Show Answer (I give up 😭)</button>
+      <button class="btn" id="ll-hint">Hint (tiny cheat 🤏)</button>
+      <button class="btn" id="ll-clear">Clear (oops 🙈)</button>
+      <button class="btn" id="ll-skip">Skip (run away 🏃)</button>
     </div>
   </section>
 
@@ -644,6 +695,7 @@ function goTo(id){
   if(id==='home') renderHome();
   if(id==='modeselect') renderModeSelect();
   if(id==='daily') renderDailyIntro();
+  if(id==='loop') startLoop();
   showBannerAds();
 }
 document.querySelectorAll('[data-nav]').forEach(btn=>{
@@ -793,6 +845,7 @@ function handleAnswer(idx){
   opts.forEach(o=>o.setAttribute('disabled','true'));
 
   const isCorrect = idx === q.correct;
+  document.getElementById('streak-flag').textContent = isCorrect ? pick(QB_CHEERS) : (idx < 0 ? pick(QB_TIMEOUT) : pick(QB_ROASTS));
   if(isCorrect){
     opts[idx].classList.add('correct');
     state.score++;
@@ -818,7 +871,7 @@ function handleAnswer(idx){
     } else {
       renderQuestion();
     }
-  }, 850);
+  }, 1300);
 }
 
 /* =========================================================
@@ -841,6 +894,7 @@ function finishRound(){
   setNum(LS.streakBest, streakBest);
 
   document.getElementById('res-score').textContent = state.score;
+  document.getElementById('res-funny').textContent = state.score >= 13 ? 'GENIUS! Google is nervous about you 🧠' : state.score >= 9 ? 'Solid! Einstein\'s cousin 😎' : state.score >= 5 ? 'Not bad... not good either. Mid! 😅' : 'Did you play with your eyes closed? 🙈';
   document.getElementById('res-correct').textContent = state.correct;
   document.getElementById('res-wrong').textContent = state.wrong;
   document.getElementById('res-best').textContent = bestMode;
@@ -861,6 +915,7 @@ document.getElementById('res-home').addEventListener('click', ()=> goTo('home'))
    ========================================================= */
 function showGameOver(){
   document.getElementById('go-score').textContent = state.score;
+  document.getElementById('go-funny').textContent = pick(QB_OVER);
   document.getElementById('go-streak').textContent = state.bestStreakThisRound;
   goTo('gameover');
 }
@@ -924,6 +979,264 @@ function finishDaily(){
 }
 document.getElementById('dr-home').addEventListener('click', ()=> goTo('home'));
 
+/* ===== jokes ===== */
+function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+const QB_CHEERS = ['Big brain energy! 🧠','Correct! Your teacher is crying proud tears 😭','Genius alert! 🚨','You are dangerous with that brain 😎','Ding ding ding! 🔔 Easy work!','Did you Google that? Kidding, nice! 😂'];
+const QB_ROASTS = ['Wrong! But confidently wrong, I respect it 😂','Oops! That brain needs a software update 🔧','Nope! Did your finger slip or your brain? 🤔','Ouch! Your streak just fell down the stairs 🪜','Wrong! Please blame the network 📶😂','Not even close. Nice try though! 🙈'];
+const QB_TIMEOUT = ["Time's up! Were you sleeping? 😴",'The clock won. Again. ⏰😂','Hello? Anybody home? 🚪'];
+const QB_OVER = ['OUCH! That hurt me too 💔','Your lives went to buy bread and never came back 🍞','RIP your lives. Gone but not forgotten 🪦'];
+const LL_CHEERS = ['Correct! Big brain time 🧠','Boom! Word wizard 🧙','Spelling bee champ! 🐝','The dictionary is shaking 📖😂'];
+const LL_OOPS = ['Nope! Even autocorrect is laughing 😂','Close... in a different universe 🌌','That word does not exist (I checked) 🙈','Try again! Maybe use your brain this time? 😜'];
+const LL_HINTS = ["Cheating a little? We won't tell 🤫",'Hint used! Your secret is safe 🤐'];
+const LL_SKIPS = ['Running away from a word? Brave. 🏃','Skipped! The word will remember this 😤'];
+
+/* ===== extra jokes ===== */
+QB_CHEERS.push('Correct! Please stay humble 🙏','Who told you the answer? 👀','Correct! Teacher\'s pet detected 🍎','Genius! Or a lucky guess. We won\'t tell 🤫','Boom! Brain: 1, Question: 0 🥊','Even your phone is surprised 📱😲','You, sir/madam, are a menace to quizzes 😤');
+QB_ROASTS.push('Wrong! Your brain just buffered 🌀','Nope. Even Google is embarrassed for you 😂','Wrong! You looked so confident though 😎➡️🤡','That answer was brave. And wrong. 🫡','Wrong! A life just flew away 💔🕊️','Did you even read the question? 👀','Wrong! Your teacher just sneezed 🤧');
+QB_TIMEOUT.push('Too slow! A snail finished already 🐌','Tick tock... you ghosted the question 👻','The timer sends its regards 👋');
+QB_OVER.push('Your lives have left the chat 💀','Your brain has gone on strike ✊','All lives gone. Time to blame the question 😭','The quiz won. Don\'t tell anyone 🤐','Congratulations! You found the "game over" screen 🎉');
+LL_CHEERS.push('Yes! Your brain has Wi-Fi 📶','Scrabble players fear you 😤','Correct! Autocorrect is jealous 😏');
+LL_OOPS.push('Not quite. Did you pass English? 😅','The letters are confused too 🔀','Almost... not really though 🙃');
+LL_HINTS.push('Hint used. We saw nothing 👀','Peeking? Your secret dies with us 🪦');
+LL_SKIPS.push('Coward. 😏','Too hard? We won\'t judge. (We will.) 😂');
+
+/* =========================================================
+   LETTER LOOP — endless word scramble
+   ========================================================= */
+const LL_BONUS_EVERY = 3;   // correct words in a row needed for a bonus
+const LL_BONUS_POINTS = 5;  // bonus points
+const LL_WORDS = {
+  Animals:['LION','ZEBRA','TIGER','HORSE','SHEEP','EAGLE','MONKEY','RABBIT'],
+  Food:['RICE','BEANS','BREAD','MANGO','PIZZA','HONEY','LEMON','CAKE'],
+  Countries:['GHANA','KENYA','INDIA','SPAIN','ITALY','CHINA','EGYPT','CUBA'],
+  Sports:['GOLF','TENNIS','RUGBY','BOXING','JUDO','SKATE','SWIM','HOCKEY'],
+  Nature:['RIVER','OCEAN','CLOUD','STORM','BEACH','LEAF','STONE','FIELD'],
+  Tech:['PHONE','MOUSE','LAPTOP','EMAIL','ROBOT','PIXEL','CODE','WIFI']
+};
+const ll = {deck:[], word:'', cat:'', letters:[], picked:[], hints:0, score:0, streak:0, busy:false};
+function llDraw(){
+  if(!ll.deck.length){
+    Object.keys(LL_WORDS).forEach(c=>LL_WORDS[c].forEach(w=>ll.deck.push({w:w,c:c})));
+    ll.deck = shuffle(ll.deck);
+  }
+  return ll.deck.pop();
+}
+function llScramble(w){
+  let a = w.split(''), t = 0;
+  do { a = shuffle(a); t++; } while(a.join('') === w && t < 20);
+  return a;
+}
+function llMsg(t){ document.getElementById('ll-msg').textContent = t; }
+function llNextScramble(){
+  const n = llDraw();
+  ll.word = n.w; ll.cat = n.c; ll.letters = llScramble(n.w);
+  ll.picked = []; ll.hints = 0; ll.busy = false;
+  llRender();
+  llMsg('Best: ' + getNum('qb_ll_best',0) + ' \u00b7 ' + LL_BONUS_EVERY + ' in a row = bonus +' + LL_BONUS_POINTS);
+}
+function llRender(){
+  document.getElementById('ll-cat').textContent = ll.cat;
+  llHud();
+  const ans = document.getElementById('ll-answer'); ans.innerHTML = '';
+  for(let i=0;i<ll.word.length;i++){
+    const b = document.createElement('button'); b.className = 'll-slot';
+    const idx = ll.picked[i];
+    if(idx !== undefined){
+      b.textContent = ll.letters[idx];
+      b.addEventListener('click', ()=>{ if(ll.busy) return; ll.picked.splice(i,1); llRender(); });
+    }
+    ans.appendChild(b);
+  }
+  const pool = document.getElementById('ll-pool'); pool.innerHTML = '';
+  ll.letters.forEach((ch,i)=>{
+    const b = document.createElement('button'); b.className = 'll-tile'; b.textContent = ch;
+    if(ll.picked.includes(i)) b.disabled = true;
+    b.addEventListener('click', ()=> llPick(i));
+    pool.appendChild(b);
+  });
+}
+function llPick(i){
+  if(ll.busy || ll.picked.includes(i) || ll.picked.length >= ll.word.length) return;
+  ll.picked.push(i);
+  llRender();
+  if(ll.picked.length < ll.word.length) return;
+  const guess = ll.picked.map(k=>ll.letters[k]).join('');
+  ll.busy = true;
+  if(guess === ll.word){
+    llAward(Math.max(1, 3 - ll.hints));
+    setTimeout(llNext, 1100);
+  } else {
+    ll.streak = 0;
+    llMsg(pick(LL_OOPS));
+    if(llLoseLife()) return;
+    setTimeout(()=>{ ll.picked = []; ll.busy = false; llRender(); }, 700);
+  }
+}
+const LL_LIVES = 10;        // starting lives for each game mode
+const LL_LIFE_GAIN = 1;     // lives gained for each correct answer
+const LL_TIME = {scramble:30, missing:10, hangman:45};  // seconds per word
+const LL_RULE = 'You have 10 lives. Wrong answer or time up = lose 1 life. Correct answer = +1 life.';
+const LL_HELP = {
+  scramble: 'The letters are mixed up. Tap them in the right order to spell the word. Tap a letter in your answer to take it back.',
+  missing: 'One letter is hidden and shown as "?". Tap the correct letter before the time runs out!',
+  hangman: 'A secret word is hidden. Each "_" is one missing letter. Tap letters to guess: right letters show up, wrong letters use up your 6 mistakes. Use all 6 and you lose the word.'
+};
+ll.mode = 'scramble';
+ll.lives = {scramble:LL_LIVES, missing:LL_LIVES, hangman:LL_LIVES};
+function llHud(){ document.getElementById('ll-score').textContent = 'Score ' + ll.score + ' \u00b7 Streak ' + ll.streak + ' \u00b7 ❤️ ' + Math.max(ll.lives[ll.mode], 0); }
+function llAward(base){
+  let pts = base, note = pick(LL_CHEERS);
+  ll.streak++;
+  if(ll.streak % LL_BONUS_EVERY === 0){ pts += LL_BONUS_POINTS; note = '🔥 ' + ll.streak + ' in a row! Bonus +' + LL_BONUS_POINTS + '. Show-off 😎'; }
+  ll.score += pts;
+  if(ll.score > getNum('qb_ll_best',0)) setNum('qb_ll_best', ll.score);
+  ll.lives[ll.mode] += LL_LIFE_GAIN; clearInterval(ll.mTimer);
+  llHud(); llMsg(note + ' · +' + LL_LIFE_GAIN + ' ❤️');
+}
+function llShow(){
+  const m = ll.mode, over = ll.lives[m] <= 0, d = (id, on)=>{ document.getElementById(id).style.display = on ? '' : 'none'; };
+  d('ll-answer', !over && m==='scramble'); d('ll-pool', !over && m==='scramble'); d('ll-scr-btns', !over && m==='scramble');
+  d('ll-missing', !over && m==='missing'); d('ll-hang', !over && m==='hangman'); d('ll-over', over);
+  document.querySelectorAll('.ll-tab').forEach(t=> t.classList.toggle('on', t.dataset.m === m));
+  document.getElementById('ll-help').textContent = LL_HELP[m] + ' ' + LL_RULE;
+}
+function llGameOver(){
+  clearInterval(ll.mTimer); ll.busy = true;
+  document.getElementById('ll-time').textContent = '';
+  document.getElementById('ll-over-q').textContent = pick(QB_OVER);
+  llShow();
+}
+function llLoseLife(){
+  ll.lives[ll.mode]--; llHud();
+  if(ll.lives[ll.mode] <= 0){ llGameOver(); return true; }
+  return false;
+}
+function llStartTimer(){
+  clearInterval(ll.mTimer);
+  ll.mLeft = LL_TIME[ll.mode];
+  const el = document.getElementById('ll-time');
+  el.textContent = '⏱ ' + ll.mLeft + 's';
+  ll.mTimer = setInterval(()=>{
+    if(!document.getElementById('screen-loop').classList.contains('active')){ clearInterval(ll.mTimer); return; }
+    ll.mLeft--;
+    el.textContent = '⏱ ' + Math.max(ll.mLeft, 0) + 's';
+    if(ll.mLeft <= 0) llTimeout();
+  }, 1000);
+}
+function llTimeout(){
+  clearInterval(ll.mTimer); ll.busy = true; ll.streak = 0;
+  if(ll.mode === 'missing') llWordRow('ll-mword', i => ll.word[i]);
+  else if(ll.mode === 'hangman') llHangDraw(true);
+  else {
+    ll.picked = [];
+    for(let k=0;k<ll.word.length;k++){
+      const i = ll.letters.findIndex((ch,x)=> ch === ll.word[k] && !ll.picked.includes(x));
+      ll.picked.push(i);
+    }
+    llRender();
+  }
+  llMsg("Time's up! ⏰ The answer was " + ll.word + ' 😅');
+  if(llLoseLife()) return;
+  setTimeout(llNext, 1600);
+}
+function llNext(){
+  clearInterval(ll.mTimer);
+  llShow();
+  if(ll.lives[ll.mode] <= 0){ llGameOver(); return; }
+  if(ll.mode === 'missing') llMissingNew();
+  else if(ll.mode === 'hangman') llHangNew();
+  else llNextScramble();
+  llStartTimer();
+}
+document.getElementById('ll-over-again').addEventListener('click', ()=>{ ll.lives[ll.mode] = LL_LIVES; ll.score = 0; ll.streak = 0; ll.busy = false; llNext(); });
+document.getElementById('ll-over-ad').addEventListener('click', ()=>{ showRewardedAd(()=>{ ll.lives[ll.mode] = 1; ll.busy = false; llNext(); }); });
+function llWordRow(id, show){
+  const row = document.getElementById(id); row.innerHTML = '';
+  for(let i=0;i<ll.word.length;i++){
+    const b = document.createElement('button'); b.className = 'll-slot'; b.textContent = show(i); row.appendChild(b);
+  }
+}
+/* --- Missing Letter --- */
+function llMissingNew(){
+  const n = llDraw(); ll.word = n.w; ll.cat = n.c; ll.busy = false; ll.tries = 0;
+  ll.miss = Math.floor(Math.random() * n.w.length);
+  document.getElementById('ll-cat').textContent = n.c; llHud();
+  const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; let opts = [n.w[ll.miss]];
+  while(opts.length < 4){ const c = ABC[Math.floor(Math.random()*26)]; if(!opts.includes(c)) opts.push(c); }
+  llWordRow('ll-mword', i => i === ll.miss ? '?' : ll.word[i]);
+  const box = document.getElementById('ll-mopts'); box.innerHTML = '';
+  shuffle(opts).forEach(c=>{
+    const b = document.createElement('button'); b.className = 'll-tile'; b.textContent = c;
+    b.addEventListener('click', ()=> llMissingPick(c, b)); box.appendChild(b);
+  });
+  llMsg('Find the missing letter! 🔍');
+}
+function llMissingPick(c, b){
+  if(ll.busy) return;
+  if(c === ll.word[ll.miss]){
+    ll.busy = true; llWordRow('ll-mword', i => ll.word[i]);
+    llAward(ll.tries === 0 ? 2 : 1); setTimeout(llNext, 1100);
+  } else {
+    ll.tries++; ll.streak = 0; b.disabled = true; b.classList.add('bad'); llMsg(pick(LL_OOPS)); llLoseLife();
+  }
+}
+/* --- Hangman --- */
+function llHangDraw(reveal){
+  document.getElementById('ll-hlives').textContent = 'Mistakes left: ' + (6 - ll.wrongs) + ' of 6';
+  llWordRow('ll-hword', i => (reveal || ll.guessed.includes(ll.word[i])) ? ll.word[i] : '_');
+  document.getElementById('ll-hinfo').textContent = 'The word has ' + ll.word.length + ' letters · Wrong letters: ' + (ll.wrongLetters.length ? ll.wrongLetters.join(', ') : 'none yet');
+}
+function llHangNew(){
+  const n = llDraw(); ll.word = n.w; ll.cat = n.c; ll.busy = false; ll.guessed = []; ll.wrongs = 0; ll.wrongLetters = [];
+  document.getElementById('ll-cat').textContent = n.c; llHud();
+  const keys = document.getElementById('ll-keys'); keys.innerHTML = '';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch=>{
+    const b = document.createElement('button'); b.className = 'll-tile ll-key'; b.textContent = ch;
+    b.addEventListener('click', ()=> llGuess(ch, b)); keys.appendChild(b);
+  });
+  llHangDraw(false); llMsg('Tap a letter below to guess. You can make 6 mistakes! 😬');
+}
+function llGuess(ch, b){
+  if(ll.busy) return; b.disabled = true;
+  if(ll.word.includes(ch)){
+    ll.guessed.push(ch); b.classList.add('good'); llHangDraw(false);
+    if(ll.word.split('').every(c => ll.guessed.includes(c))){ ll.busy = true; llAward(ll.wrongs === 0 ? 3 : 2); setTimeout(llNext, 1100); }
+  } else {
+    ll.wrongs++; ll.wrongLetters.push(ch); b.classList.add('bad'); llHangDraw(false);
+    if(ll.wrongs >= 6){
+      ll.busy = true; clearInterval(ll.mTimer); ll.streak = 0; llHangDraw(true); llMsg('Out of mistakes! The word was ' + ll.word + ' 💀'); if(llLoseLife()) return; setTimeout(llNext, 1800);
+    } else llMsg(pick(LL_OOPS));
+  }
+}
+document.querySelectorAll('.ll-tab').forEach(t=> t.addEventListener('click', ()=>{ ll.mode = t.dataset.m; ll.busy = false; llNext(); }));
+function startLoop(){ llNext(); }
+document.getElementById('ll-clear').addEventListener('click', ()=>{ if(ll.busy) return; ll.picked = []; llRender(); });
+document.getElementById('ll-skip').addEventListener('click', ()=>{ if(ll.busy) return; ll.streak = 0; llNext(); llMsg(pick(LL_SKIPS)); });
+document.getElementById('ll-reveal').addEventListener('click', ()=>{
+  if(ll.busy) return;
+  showRewardedAd(()=>{
+    ll.busy = true; ll.streak = 0; ll.picked = [];
+    for(let k=0;k<ll.word.length;k++){
+      const i = ll.letters.findIndex((ch,x)=> ch === ll.word[k] && !ll.picked.includes(x));
+      ll.picked.push(i);
+    }
+    llRender();
+    llMsg('Answer: ' + ll.word + ' \u2014 now pretend you knew it \uD83D\uDE0E');
+    setTimeout(llNext, 1800);
+  });
+});
+document.getElementById('ll-hint').addEventListener('click', ()=>{
+  if(ll.busy) return;
+  ll.hints = Math.min(ll.hints + 1, ll.word.length - 1);
+  ll.picked = [];
+  for(let k=0;k<ll.hints;k++){
+    const i = ll.letters.findIndex((ch,x)=> ch === ll.word[k] && !ll.picked.includes(x));
+    if(i >= 0) ll.picked.push(i);
+  }
+  llRender();
+  llMsg(pick(LL_HINTS));
+});
+
 /* =========================================================
    INIT
    ========================================================= */
@@ -933,4 +1246,4 @@ showBannerAds();
 })();
 </script>
 </body>
-</html>
+                                                                                                           </html>
