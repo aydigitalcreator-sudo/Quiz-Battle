@@ -579,9 +579,10 @@ QB_OVER.push('Your lives have left the chat 💀','Your brain has gone on strike
 LL_CHEERS.push('Yes! Your brain has Wi-Fi 📶','Scrabble players fear you 😤','Correct! Autocorrect is jealous 😏');
 LL_OOPS.push('Not quite. Did you pass English? 😅','The letters are confused too 🔀','Almost... not really though 🙃');
 LL_HINTS.push('Hint used. We saw nothing 👀','Peeking? Your secret dies with us 🪦');
-LL_SKIPS.push('Coward. 😏','Too hard? We won\'t judge. (We will.) 😂');
+LL_SKIPS.push('Coward. 😏','Too hard? We won\'t judge. (We will.) 😂')
+   ;
 
-const LL_BONUS_EVERY = 3;   
+ const LL_BONUS_EVERY = 3;   
 const LL_BONUS_POINTS = 5;  
 const LL_WORDS = {
   Animals:['LION','ZEBRA','TIGER','HORSE','SHEEP','EAGLE','MONKEY','RABBIT'],
