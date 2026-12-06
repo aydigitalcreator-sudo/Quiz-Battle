@@ -684,6 +684,16 @@ function llGameOver(){
   document.getElementById('ll-time').textContent = '';
   document.getElementById('ll-over-q').textContent = pick(QB_OVER);
   llShow();
+
+  // 🔥 INSTANT REWARDED AD WHEN LETTER LOOP LIVES FINISH
+  setTimeout(() => {
+    showRewardedAd(()=>{
+      // Reward: Give them 1 life back and continue
+      ll.lives[ll.mode] = 1; 
+      ll.busy = false; 
+      llNext();
+    });
+  }, 800); // Wait 0.8 seconds so they see the Game Over screen, then the ad pops up
 }
 function llLoseLife(){
   ll.lives[ll.mode]--; llHud();
