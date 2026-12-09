@@ -232,4 +232,3 @@ body.has-banner .screen{padding-bottom:84px;}
 .ll-tile.bad{background:var(--bad);color:#fff;opacity:.55;}
 .ll-tile.good{background:var(--good);color:var(--ink);opacity:1;}
 .ll-help{font-size:13px;line-height:1.4;color:var(--text-dim);text-align:center;margin:0 0 12px;}
-.quip{color:var(--gold);font-size:15px;font-weight:600;margin:0 0 16px;line-height:1.4;}
